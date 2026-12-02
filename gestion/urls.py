@@ -32,4 +32,21 @@ urlpatterns = [
         views.proveedor_eliminar,
         name="proveedor_eliminar",
     ),
+
+
+    # PRODUCTOS
+    path("productos/", views.productos, name="productos"),
+    path("productos/nuevo/", views.producto_nuevo, name="producto_nuevo"),
+    path(
+        "productos/<int:producto_id>/editar/",
+        views.producto_editar,
+        name="producto_editar",
+    ),
+    path(
+        "productos/<int:producto_id>/eliminar/",
+        views.producto_eliminar,
+        name="producto_eliminar",
+    ),
+
+
 ]

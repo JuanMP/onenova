@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .models import Cliente, Proveedor
+from .models import Cliente, Proveedor, Producto
 
 
 # ============================================================
@@ -16,7 +16,6 @@ class ClienteForm(forms.ModelForm):
         model = Cliente
         fields = ["nombre", "empresa", "email", "telefono"]
 
-        # Aplicamos las clases visuales de Bootstrap.
         widgets = {
             "nombre": forms.TextInput(attrs={"class": "form-control"}),
             "empresa": forms.TextInput(attrs={"class": "form-control"}),
@@ -31,12 +30,42 @@ class ProveedorForm(forms.ModelForm):
         model = Proveedor
         fields = ["nombre", "empresa", "email", "telefono"]
 
-        # Aplicamos las clases visuales de Bootstrap.
         widgets = {
             "nombre": forms.TextInput(attrs={"class": "form-control"}),
             "empresa": forms.TextInput(attrs={"class": "form-control"}),
             "email": forms.EmailInput(attrs={"class": "form-control"}),
             "telefono": forms.TextInput(attrs={"class": "form-control"}),
+        }
+
+
+# Formulario para crear y editar productos.
+class ProductoForm(forms.ModelForm):
+    class Meta:
+        model = Producto
+        fields = [
+            "nombre",
+            "referencia",
+            "categoria",
+            "marca",
+            "precio",
+            "precio_compra",
+            "stock",
+        ]
+
+        widgets = {
+            "nombre": forms.TextInput(attrs={"class": "form-control"}),
+            "referencia": forms.TextInput(attrs={"class": "form-control"}),
+            "categoria": forms.Select(attrs={"class": "form-select"}),
+            "marca": forms.Select(attrs={"class": "form-select"}),
+            "precio": forms.NumberInput(attrs={
+                "class": "form-control",
+                "step": "0.01"
+            }),
+            "precio_compra": forms.NumberInput(attrs={
+                "class": "form-control",
+                "step": "0.01"
+            }),
+            "stock": forms.NumberInput(attrs={"class": "form-control"}),
         }
 
 
@@ -181,4 +210,76 @@ def proveedor_eliminar(request, proveedor_id):
         request,
         "gestion/proveedor_eliminar.html",
         {"proveedor": proveedor},
+    )
+
+
+# ============================================================
+# PRODUCTOS
+# ============================================================
+
+# Mostramos todos los productos registrados.
+@login_required
+def productos(request):
+    lista_productos = Producto.objects.order_by("nombre")
+
+    return render(
+        request,
+        "gestion/productos.html",
+        {"productos": lista_productos},
+    )
+
+
+# Creamos un producto nuevo.
+@login_required
+def producto_nuevo(request):
+    if request.method == "POST":
+        formulario = ProductoForm(request.POST)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("gestion:productos")
+    else:
+        formulario = ProductoForm()
+
+    return render(
+        request,
+        "gestion/producto_formulario.html",
+        {"formulario": formulario, "titulo": "Nuevo producto"},
+    )
+
+
+# Editamos un producto existente.
+@login_required
+def producto_editar(request, producto_id):
+    producto = get_object_or_404(Producto, pk=producto_id)
+
+    if request.method == "POST":
+        formulario = ProductoForm(request.POST, instance=producto)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("gestion:productos")
+    else:
+        formulario = ProductoForm(instance=producto)
+
+    return render(
+        request,
+        "gestion/producto_formulario.html",
+        {"formulario": formulario, "titulo": "Editar producto"},
+    )
+
+
+# Eliminamos un producto después de confirmar.
+@login_required
+def producto_eliminar(request, producto_id):
+    producto = get_object_or_404(Producto, pk=producto_id)
+
+    if request.method == "POST":
+        producto.delete()
+        return redirect("gestion:productos")
+
+    return render(
+        request,
+        "gestion/producto_eliminar.html",
+        {"producto": producto},
     )

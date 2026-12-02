@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Productos</h2>
+            <p class="text-muted mb-0">Gestiona el catálogo de productos.</p>
+        </div>
+
+        <a href="{% url 'gestion:producto_nuevo' %}" class="btn btn-primary">
+            + Nuevo producto
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            {% if productos %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Referencia</th>
+                                <th>Categoría</th>
+                                <th>Marca</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for producto in productos %}
+                                <tr>
+                                    <td>{{ producto.nombre }}</td>
+                                    <td>{{ producto.referencia|default:"-" }}</td>
+                                    <td>{{ producto.categoria|default:"-" }}</td>
+                                    <td>{{ producto.marca|default:"-" }}</td>
+                                    <td>{{ producto.precio }} €</td>
+                                    <td>{{ producto.stock }}</td>
+
+                                    <td class="text-end">
+                                        <a href="{% url 'gestion:producto_editar' producto.id %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Editar
+                                        </a>
+
+                                        <a href="{% url 'gestion:producto_eliminar' producto.id %}"
+                                           class="btn btn-sm btn-outline-danger">
+                                            Eliminar
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">
+                    Todavía no hay productos registrados.
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
