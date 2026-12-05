@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .models import Cliente, Proveedor, Producto
+from .models import Cliente, Proveedor, Producto, Documento
 
 
 # ============================================================
@@ -67,6 +67,45 @@ class ProductoForm(forms.ModelForm):
             }),
             "stock": forms.NumberInput(attrs={"class": "form-control"}),
         }
+
+
+
+# ============================================================
+# FORMULARIO DE DOCUMENTOS
+# ============================================================
+
+class DocumentoForm(forms.ModelForm):
+
+    class Meta:
+        model = Documento
+
+        fields = [
+            "nombre",
+            "tipo",
+            "estado",
+            "archivo",
+            "notas",
+        ]
+
+        widgets = {
+            "nombre": forms.TextInput(attrs={
+                "class": "form-control"
+            }),
+            "tipo": forms.Select(attrs={
+                "class": "form-select"
+            }),
+            "estado": forms.Select(attrs={
+                "class": "form-select"
+            }),
+            "archivo": forms.ClearableFileInput(attrs={
+                "class": "form-control"
+            }),
+            "notas": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 3
+            }),
+        }
+
 
 
 # ============================================================
@@ -283,3 +322,85 @@ def producto_eliminar(request, producto_id):
         "gestion/producto_eliminar.html",
         {"producto": producto},
     )
+
+
+
+# ============================================================
+# DOCUMENTOS
+# ============================================================
+
+# Mostramos todos los documentos registrados.
+@login_required
+def documentos(request):
+    lista_documentos = Documento.objects.order_by("-creado")
+
+    return render(
+        request,
+        "gestion/documentos.html",
+        {"documentos": lista_documentos},
+    )
+
+
+# Creamos un documento nuevo.
+@login_required
+def documento_nuevo(request):
+    if request.method == "POST":
+        formulario = DocumentoForm(
+            request.POST,
+            request.FILES
+        )
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("gestion:documentos")
+    else:
+        formulario = DocumentoForm()
+
+    return render(
+        request,
+        "gestion/documento_formulario.html",
+        {"formulario": formulario, "titulo": "Nuevo documento"},
+    )
+
+
+# Editamos un documento existente.
+@login_required
+def documento_editar(request, documento_id):
+    documento = get_object_or_404(Documento, pk=documento_id)
+
+    if request.method == "POST":
+        formulario = DocumentoForm(
+            request.POST,
+            request.FILES,
+            instance=documento
+        )
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect("gestion:documentos")
+    else:
+        formulario = DocumentoForm(instance=documento)
+
+    return render(
+        request,
+        "gestion/documento_formulario.html",
+        {"formulario": formulario, "titulo": "Editar documento"},
+    )
+
+
+# Eliminamos un documento después de confirmar.
+@login_required
+def documento_eliminar(request, documento_id):
+    documento = get_object_or_404(Documento, pk=documento_id)
+
+    if request.method == "POST":
+        documento.delete()
+        return redirect("gestion:documentos")
+
+    return render(
+        request,
+        "gestion/documento_eliminar.html",
+        {"documento": documento},
+    )
+
+
