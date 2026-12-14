@@ -11,9 +11,11 @@
             <p class="text-muted mb-0">Gestiona el catálogo de productos.</p>
         </div>
 
+        {% if perms.gestion.add_producto %}
         <a href="{% url 'gestion:producto_nuevo' %}" class="btn btn-primary">
             + Nuevo producto
         </a>
+        {% endif %}
     </div>
 
     <div class="card shadow-sm">
@@ -31,7 +33,10 @@
                                 <th>Marca</th>
                                 <th>Precio</th>
                                 <th>Stock</th>
+
+                                {% if perms.gestion.change_producto or perms.gestion.delete_producto %}
                                 <th class="text-end">Acciones</th>
+                                {% endif %}
                             </tr>
                         </thead>
 
@@ -45,17 +50,25 @@
                                     <td>{{ producto.precio }} €</td>
                                     <td>{{ producto.stock }}</td>
 
+                                    {% if perms.gestion.change_producto or perms.gestion.delete_producto %}
                                     <td class="text-end">
+
+                                        {% if perms.gestion.change_producto %}
                                         <a href="{% url 'gestion:producto_editar' producto.id %}"
                                            class="btn btn-sm btn-outline-primary">
                                             Editar
                                         </a>
+                                        {% endif %}
 
+                                        {% if perms.gestion.delete_producto %}
                                         <a href="{% url 'gestion:producto_eliminar' producto.id %}"
                                            class="btn btn-sm btn-outline-danger">
                                             Eliminar
                                         </a>
+                                        {% endif %}
+
                                     </td>
+                                    {% endif %}
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -63,9 +76,17 @@
                     </table>
                 </div>
             {% else %}
-                <p class="text-muted mb-0">
-                    Todavía no hay productos registrados.
-                </p>
+                <div class="text-center py-5">
+                    <p class="text-muted mb-3">
+                        Todavía no hay productos registrados.
+                    </p>
+
+                    {% if perms.gestion.add_producto %}
+                    <a href="{% url 'gestion:producto_nuevo' %}" class="btn btn-primary">
+                        Crear primer producto
+                    </a>
+                    {% endif %}
+                </div>
             {% endif %}
 
         </div>
