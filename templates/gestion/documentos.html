@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block content %}
@@ -25,81 +24,80 @@
 
             {% if documentos %}
 
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
 
-                        <thead>
-                            <tr>
-                                <th>Nombre</th>
-                                <th>Tipo</th>
-                                <th>Estado</th>
-                                <th>Fecha de creación</th>
-                                <th>Archivo</th>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Fecha de creación</th>
+                            <th>Archivo</th>
 
-                                {% if perms.gestion.change_documento or perms.gestion.delete_documento %}
-                                <th class="text-end">Acciones</th>
+                            {% if perms.gestion.change_documento or perms.gestion.delete_documento %}
+                            <th class="text-end">Acciones</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for documento in documentos %}
+                        <tr>
+                            <td>{{ documento.nombre }}</td>
+                            <td>{{ documento.get_tipo_display }}</td>
+                            <td>{{ documento.get_estado_display }}</td>
+                            <td>{{ documento.creado|date:"d/m/Y" }}</td>
+
+                            <td>
+                                {% if documento.archivo %}
+                                <a href="{% url 'gestion:documento_archivo' documento.id %}"
+                                    class="btn btn-sm btn-outline-secondary">
+                                    Descargar archivo
+                                </a>
+                                {% else %}
+                                <span class="text-muted">Sin archivo</span>
                                 {% endif %}
-                            </tr>
-                        </thead>
+                            </td>
 
-                        <tbody>
-                            {% for documento in documentos %}
-                                <tr>
-                                    <td>{{ documento.nombre }}</td>
-                                    <td>{{ documento.get_tipo_display }}</td>
-                                    <td>{{ documento.get_estado_display }}</td>
-                                    <td>{{ documento.creado|date:"d/m/Y" }}</td>
+                            {% if perms.gestion.change_documento or perms.gestion.delete_documento %}
+                            <td class="text-end">
 
-                                    <td>
-                                        {% if documento.archivo %}
-                                            <a href="{{ documento.archivo.url }}"
-                                               target="_blank"
-                                               class="btn btn-sm btn-outline-secondary">
-                                                Ver archivo
-                                            </a>
-                                        {% else %}
-                                            <span class="text-muted">Sin archivo</span>
-                                        {% endif %}
-                                    </td>
+                                {% if perms.gestion.change_documento %}
+                                <a href="{% url 'gestion:documento_editar' documento.id %}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    Editar
+                                </a>
+                                {% endif %}
 
-                                    {% if perms.gestion.change_documento or perms.gestion.delete_documento %}
-                                    <td class="text-end">
+                                {% if perms.gestion.delete_documento %}
+                                <a href="{% url 'gestion:documento_eliminar' documento.id %}"
+                                    class="btn btn-sm btn-outline-danger">
+                                    Eliminar
+                                </a>
+                                {% endif %}
 
-                                        {% if perms.gestion.change_documento %}
-                                        <a href="{% url 'gestion:documento_editar' documento.id %}"
-                                           class="btn btn-sm btn-outline-primary">
-                                            Editar
-                                        </a>
-                                        {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
 
-                                        {% if perms.gestion.delete_documento %}
-                                        <a href="{% url 'gestion:documento_eliminar' documento.id %}"
-                                           class="btn btn-sm btn-outline-danger">
-                                            Eliminar
-                                        </a>
-                                        {% endif %}
-
-                                    </td>
-                                    {% endif %}
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-
-                    </table>
-                </div>
+                </table>
+            </div>
 
             {% else %}
-                <div class="text-center py-5">
-                    <p class="text-muted mb-3">
-                        Todavía no hay documentos registrados.
-                    </p>
+            <div class="text-center py-5">
+                <p class="text-muted mb-3">
+                    Todavía no hay documentos registrados.
+                </p>
 
-                    {% if perms.gestion.add_documento %}
-                    <a href="{% url 'gestion:documento_nuevo' %}" class="btn btn-primary">
-                        Crear primer documento
-                    </a>
-                    {% endif %}
-                </div>
+                {% if perms.gestion.add_documento %}
+                <a href="{% url 'gestion:documento_nuevo' %}" class="btn btn-primary">
+                    Crear primer documento
+                </a>
+                {% endif %}
+            </div>
             {% endif %}
 
         </div>

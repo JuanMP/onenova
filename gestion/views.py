@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import FileResponse, Http404
 
 from .models import Cliente, Proveedor, Producto, Documento
 
@@ -420,3 +421,22 @@ def documento_eliminar(request, documento_id):
     )
 
 
+
+# Permitimos acceder a un documento únicamente a usuarios autorizados.
+@login_required
+@permission_required("gestion.view_documento", raise_exception=True)
+def documento_archivo(request, documento_id):
+
+    documento = get_object_or_404(Documento, pk=documento_id)
+
+    # Comprobamos que el documento tenga un archivo asociado.
+    if not documento.archivo:
+        raise Http404("Este documento no tiene ningún archivo.")
+
+    # Abrimos el archivo y lo enviamos como descarga.
+    return FileResponse(
+        documento.archivo.open("rb"),
+        as_attachment=True,
+        filename=documento.archivo.name.split("/")[-1],
+        content_type="application/octet-stream"
+    )
