@@ -1,9 +1,16 @@
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-onenova-local-development-only-change-before-deployment"
-DEBUG = True
+# Cargamos las variables del archivo .env.
+load_dotenv(BASE_DIR / ".env")
+
+# Configuración sensible del proyecto.
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() == "true"
+
 ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
@@ -76,3 +83,23 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
+
+
+# =====================================================
+# SEGURIDAD DE SESIONES Y COOKIES
+# =====================================================
+
+# Evita que JavaScript pueda acceder a la cookie de sesión.
+SESSION_COOKIE_HTTPONLY = True
+
+# Evita enviar la cookie de sesión desde otros sitios.
+SESSION_COOKIE_SAMESITE = "Lax"
+
+# Protección adicional para la cookie CSRF.
+CSRF_COOKIE_SAMESITE = "Lax"
+
+# Cierra la sesión al cerrar el navegador.
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# Duración de la sesión: 8 horas.
+SESSION_COOKIE_AGE = 28800
