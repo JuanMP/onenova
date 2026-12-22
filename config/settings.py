@@ -4,8 +4,17 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
 # Cargamos las variables del archivo .env.
 load_dotenv(BASE_DIR / ".env")
+
+# Ubicación externa de las copias de seguridad.
+BACKUP_ROOT = Path(
+    os.getenv(
+        "ONENOVA_BACKUP_DIR",
+        "C:/Backups/OneNova"
+    )
+)
 
 # Configuración sensible del proyecto.
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
