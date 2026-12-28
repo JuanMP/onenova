@@ -4,9 +4,12 @@ __pycache__/
 .venv/
 venv/
 env/
+
 # Django / local data
 db.sqlite3
 media/
 staticfiles/
 .env
 .DS_Store
+db_portatil_anterior.sqlite3
+media_portatil_anterior/
