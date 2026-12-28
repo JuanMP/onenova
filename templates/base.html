@@ -1,3 +1,4 @@
+
 {% load static %}
 <!doctype html>
 <html lang="es">
@@ -13,41 +14,99 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">O</span><span>OneNova<small>GESTIÓN
-            INTELIGENTE</small></span></a>
+
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark">O</span>
+        <span>OneNova<small>GESTIÓN INTELIGENTE</small></span>
+      </a>
+
       <div class="nav-label">ESPACIO DE TRABAJO</div>
-      <a class="nav-link active" href="{% url 'dashboard' %}"><span>▦</span> Panel general</a>
+
+      <a class="nav-link active" href="{% url 'dashboard' %}">
+        <span>▦</span> Panel general
+      </a>
+
       <div class="nav-label mt-4">GESTIÓN</div>
-      <a class="nav-link" href="{% url 'gestion:clientes' %}">Clientes</a>
-      <a class="nav-link" href="/gestion/proveedores/">Proveedores</a>
-      <a class="nav-link" href="/gestion/productos/">Productos</a>
-      <a class="nav-link" href="/gestion/documentos/">Documentos</a>
+
+      {% if perms.gestion.view_cliente %}
+      <a class="nav-link" href="{% url 'gestion:clientes' %}">
+        Clientes
+      </a>
+      {% endif %}
+
+      {% if perms.gestion.view_proveedor %}
+      <a class="nav-link" href="{% url 'gestion:proveedores' %}">
+        Proveedores
+      </a>
+      {% endif %}
+
+      {% if perms.gestion.view_producto %}
+      <a class="nav-link" href="{% url 'gestion:productos' %}">
+        Productos
+      </a>
+      {% endif %}
+
+      {% if perms.gestion.view_documento %}
+      <a class="nav-link" href="{% url 'gestion:documentos' %}">
+        Documentos
+      </a>
+      {% endif %}
+
       <div class="sidebar-bottom">
-        <div class="ai-mini"><span class="ai-spark">✦</span><strong>OneNova IA</strong>
-          <p>Tu asistente inteligente, próximamente.</p><span class="coming">EN PREPARACIÓN</span>
+
+        <div class="ai-mini">
+          <span class="ai-spark">✦</span>
+          <strong>OneNova IA</strong>
+          <p>Tu asistente inteligente, próximamente.</p>
+          <span class="coming">EN PREPARACIÓN</span>
         </div>
+
         {% if user.is_authenticated %}
         <div class="user-row">
           <div class="avatar">{{ user.username|slice:":1"|upper }}</div>
-          <div class="user-info"><strong>{{ user.username }}</strong><small>Sesión iniciada</small></div>
-          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout"
-              title="Cerrar sesión">↗</button></form>
+          <div class="user-info">
+            <strong>{{ user.username }}</strong>
+            <small>Sesión iniciada</small>
+          </div>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="logout" title="Cerrar sesión">↗</button>
+          </form>
         </div>
         {% endif %}
+
       </div>
     </aside>
+
     <main class="main-area">
+
       <header class="topbar">
-        <div><span class="breadcrumb-label">OneNova</span><span class="breadcrumb-sep">/</span><span
-            class="breadcrumb-current">{% block page_name %}Panel general{% endblock %}</span></div>
-        <div class="topbar-right"><span class="status-dot"></span><span>Entorno local</span><span
-            class="topbar-divider"></span><span class="date-label">Workspace</span></div>
+        <div>
+          <span class="breadcrumb-label">OneNova</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current">{% block page_name %}Panel general{% endblock %}</span>
+        </div>
+
+        <div class="topbar-right">
+          <span class="status-dot"></span>
+          <span>Entorno local</span>
+          <span class="topbar-divider"></span>
+          <span class="date-label">Workspace</span>
+        </div>
       </header>
-      <div class="page-content">{% block content %}{% endblock %}</div>
-      <footer>OneNova <span>·</span> Tu negocio, más claro. <span class="footer-right">Versión inicial · Desarrollo
-          local</span></footer>
+
+      <div class="page-content">
+        {% block content %}{% endblock %}
+      </div>
+
+      <footer>
+        OneNova <span>·</span> Tu negocio, más claro.
+        <span class="footer-right">Versión inicial · Desarrollo local</span>
+      </footer>
+
     </main>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 

@@ -1,7 +1,8 @@
 
 from django import forms
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import FileResponse, Http404
 
 from .models import Cliente, Proveedor, Producto, Documento
 
@@ -114,6 +115,7 @@ class DocumentoForm(forms.ModelForm):
 
 # Mostramos todos los clientes registrados.
 @login_required
+@permission_required("gestion.view_cliente", raise_exception=True)
 def clientes(request):
     lista_clientes = Cliente.objects.order_by("-creado")
 
@@ -126,6 +128,7 @@ def clientes(request):
 
 # Creamos un cliente nuevo.
 @login_required
+@permission_required("gestion.add_cliente", raise_exception=True)
 def cliente_nuevo(request):
     if request.method == "POST":
         formulario = ClienteForm(request.POST)
@@ -145,6 +148,7 @@ def cliente_nuevo(request):
 
 # Editamos un cliente existente.
 @login_required
+@permission_required("gestion.change_cliente", raise_exception=True)
 def cliente_editar(request, cliente_id):
     cliente = get_object_or_404(Cliente, pk=cliente_id)
 
@@ -166,6 +170,7 @@ def cliente_editar(request, cliente_id):
 
 # Eliminamos un cliente después de confirmar.
 @login_required
+@permission_required("gestion.delete_cliente", raise_exception=True)
 def cliente_eliminar(request, cliente_id):
     cliente = get_object_or_404(Cliente, pk=cliente_id)
 
@@ -186,6 +191,7 @@ def cliente_eliminar(request, cliente_id):
 
 # Mostramos todos los proveedores registrados.
 @login_required
+@permission_required("gestion.view_proveedor", raise_exception=True)
 def proveedores(request):
     lista_proveedores = Proveedor.objects.order_by("-creado")
 
@@ -198,6 +204,7 @@ def proveedores(request):
 
 # Creamos un proveedor nuevo.
 @login_required
+@permission_required("gestion.add_proveedor", raise_exception=True)
 def proveedor_nuevo(request):
     if request.method == "POST":
         formulario = ProveedorForm(request.POST)
@@ -217,6 +224,7 @@ def proveedor_nuevo(request):
 
 # Editamos un proveedor existente.
 @login_required
+@permission_required("gestion.change_proveedor", raise_exception=True)
 def proveedor_editar(request, proveedor_id):
     proveedor = get_object_or_404(Proveedor, pk=proveedor_id)
 
@@ -238,6 +246,7 @@ def proveedor_editar(request, proveedor_id):
 
 # Eliminamos un proveedor después de confirmar.
 @login_required
+@permission_required("gestion.delete_proveedor", raise_exception=True)
 def proveedor_eliminar(request, proveedor_id):
     proveedor = get_object_or_404(Proveedor, pk=proveedor_id)
 
@@ -258,6 +267,7 @@ def proveedor_eliminar(request, proveedor_id):
 
 # Mostramos todos los productos registrados.
 @login_required
+@permission_required("gestion.view_producto", raise_exception=True)
 def productos(request):
     lista_productos = Producto.objects.order_by("nombre")
 
@@ -270,6 +280,7 @@ def productos(request):
 
 # Creamos un producto nuevo.
 @login_required
+@permission_required("gestion.add_producto", raise_exception=True)
 def producto_nuevo(request):
     if request.method == "POST":
         formulario = ProductoForm(request.POST)
@@ -289,6 +300,7 @@ def producto_nuevo(request):
 
 # Editamos un producto existente.
 @login_required
+@permission_required("gestion.change_producto", raise_exception=True)
 def producto_editar(request, producto_id):
     producto = get_object_or_404(Producto, pk=producto_id)
 
@@ -310,6 +322,7 @@ def producto_editar(request, producto_id):
 
 # Eliminamos un producto después de confirmar.
 @login_required
+@permission_required("gestion.delete_producto", raise_exception=True)
 def producto_eliminar(request, producto_id):
     producto = get_object_or_404(Producto, pk=producto_id)
 
@@ -331,6 +344,7 @@ def producto_eliminar(request, producto_id):
 
 # Mostramos todos los documentos registrados.
 @login_required
+@permission_required("gestion.view_documento", raise_exception=True)
 def documentos(request):
     lista_documentos = Documento.objects.order_by("-creado")
 
@@ -343,6 +357,7 @@ def documentos(request):
 
 # Creamos un documento nuevo.
 @login_required
+@permission_required("gestion.add_documento", raise_exception=True)
 def documento_nuevo(request):
     if request.method == "POST":
         formulario = DocumentoForm(
@@ -365,6 +380,7 @@ def documento_nuevo(request):
 
 # Editamos un documento existente.
 @login_required
+@permission_required("gestion.change_documento", raise_exception=True)
 def documento_editar(request, documento_id):
     documento = get_object_or_404(Documento, pk=documento_id)
 
@@ -390,6 +406,7 @@ def documento_editar(request, documento_id):
 
 # Eliminamos un documento después de confirmar.
 @login_required
+@permission_required("gestion.delete_documento", raise_exception=True)
 def documento_eliminar(request, documento_id):
     documento = get_object_or_404(Documento, pk=documento_id)
 
@@ -404,3 +421,22 @@ def documento_eliminar(request, documento_id):
     )
 
 
+
+# Permitimos acceder a un documento únicamente a usuarios autorizados.
+@login_required
+@permission_required("gestion.view_documento", raise_exception=True)
+def documento_archivo(request, documento_id):
+
+    documento = get_object_or_404(Documento, pk=documento_id)
+
+    # Comprobamos que el documento tenga un archivo asociado.
+    if not documento.archivo:
+        raise Http404("Este documento no tiene ningún archivo.")
+
+    # Abrimos el archivo y lo enviamos como descarga.
+    return FileResponse(
+        documento.archivo.open("rb"),
+        as_attachment=True,
+        filename=documento.archivo.name.split("/")[-1],
+        content_type="application/octet-stream"
+    )

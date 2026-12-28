@@ -10,9 +10,12 @@
         <h1 class="h3 mb-1">Clientes</h1>
         <p class="text-secondary mb-0">Gestiona los contactos de tu negocio.</p>
     </div>
+
+    {% if perms.gestion.add_cliente %}
     <a href="{% url 'gestion:cliente_nuevo' %}" class="btn btn-primary">
         + Nuevo cliente
     </a>
+    {% endif %}
 </div>
 
 <div class="card border-0 shadow-sm">
@@ -26,7 +29,10 @@
                         <th>Empresa</th>
                         <th>Email</th>
                         <th>Teléfono</th>
+
+                        {% if perms.gestion.change_cliente or perms.gestion.delete_cliente %}
                         <th class="text-end">Acciones</th>
+                        {% endif %}
                     </tr>
                 </thead>
                 <tbody>
@@ -36,28 +42,42 @@
                         <td>{{ cliente.empresa|default:"—" }}</td>
                         <td>{{ cliente.email|default:"—" }}</td>
                         <td>{{ cliente.telefono|default:"—" }}</td>
+
+                        {% if perms.gestion.change_cliente or perms.gestion.delete_cliente %}
                         <td class="text-end text-nowrap">
+
+                            {% if perms.gestion.change_cliente %}
                             <a href="{% url 'gestion:cliente_editar' cliente.id %}"
                                class="btn btn-sm btn-outline-primary">
                                 Editar
                             </a>
+                            {% endif %}
+
+                            {% if perms.gestion.delete_cliente %}
                             <a href="{% url 'gestion:cliente_eliminar' cliente.id %}"
                                class="btn btn-sm btn-outline-danger">
                                 Eliminar
                             </a>
+                            {% endif %}
+
                         </td>
+                        {% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+
         {% else %}
         <div class="text-center py-5">
             <h2 class="h5">Todavía no hay clientes</h2>
             <p class="text-secondary">Añade tu primer cliente para empezar.</p>
+
+            {% if perms.gestion.add_cliente %}
             <a href="{% url 'gestion:cliente_nuevo' %}" class="btn btn-primary">
                 Crear primer cliente
             </a>
+            {% endif %}
         </div>
         {% endif %}
     </div>

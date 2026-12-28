@@ -60,4 +60,22 @@ urlpatterns = [
         views.documento_eliminar,
         name="documento_eliminar",
     ),
+        # DOCUMENTOS
+    path("documentos/", views.documentos, name="documentos"),
+    path("documentos/nuevo/", views.documento_nuevo, name="documento_nuevo"),
+    path(
+        "documentos/<int:documento_id>/editar/",
+        views.documento_editar,
+        name="documento_editar",
+    ),
+    path(
+        "documentos/<int:documento_id>/eliminar/",
+        views.documento_eliminar,
+        name="documento_eliminar",
+    ),
+    path(
+        "documentos/<int:documento_id>/archivo/",
+        views.documento_archivo,
+        name="documento_archivo",
+    ),
 ]

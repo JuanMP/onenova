@@ -12,9 +12,11 @@
             <p class="text-muted mb-0">Gestiona tus proveedores.</p>
         </div>
 
+        {% if perms.gestion.add_proveedor %}
         <a href="{% url 'gestion:proveedor_nuevo' %}" class="btn btn-primary">
             + Nuevo proveedor
         </a>
+        {% endif %}
     </div>
 
     <div class="card border-0 shadow-sm">
@@ -29,7 +31,10 @@
                                 <th>Empresa</th>
                                 <th>Email</th>
                                 <th>Teléfono</th>
+
+                                {% if perms.gestion.change_proveedor or perms.gestion.delete_proveedor %}
                                 <th class="text-end">Acciones</th>
+                                {% endif %}
                             </tr>
                         </thead>
 
@@ -40,17 +45,26 @@
                                     <td>{{ proveedor.empresa|default:"—" }}</td>
                                     <td>{{ proveedor.email|default:"—" }}</td>
                                     <td>{{ proveedor.telefono|default:"—" }}</td>
+
+                                    {% if perms.gestion.change_proveedor or perms.gestion.delete_proveedor %}
                                     <td class="text-end">
+
+                                        {% if perms.gestion.change_proveedor %}
                                         <a href="{% url 'gestion:proveedor_editar' proveedor.id %}"
                                            class="btn btn-sm btn-outline-primary">
                                             Editar
                                         </a>
+                                        {% endif %}
 
+                                        {% if perms.gestion.delete_proveedor %}
                                         <a href="{% url 'gestion:proveedor_eliminar' proveedor.id %}"
                                            class="btn btn-sm btn-outline-danger">
                                             Eliminar
                                         </a>
+                                        {% endif %}
+
                                     </td>
+                                    {% endif %}
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -60,9 +74,12 @@
                 <div class="text-center py-5">
                     <h5>No hay proveedores registrados</h5>
                     <p class="text-muted">Empieza añadiendo tu primer proveedor.</p>
+
+                    {% if perms.gestion.add_proveedor %}
                     <a href="{% url 'gestion:proveedor_nuevo' %}" class="btn btn-primary">
                         Crear proveedor
                     </a>
+                    {% endif %}
                 </div>
             {% endif %}
 
