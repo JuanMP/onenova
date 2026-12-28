@@ -1,4 +1,5 @@
 
+import hashlib
 import shutil
 import sqlite3
 
@@ -11,7 +12,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 class Command(BaseCommand):
 
-    help = "Realiza una copia de seguridad de OneNova."
+    help = "Realiza y verifica una copia de seguridad de OneNova."
 
     def handle(self, *args, **options):
 
@@ -28,24 +29,24 @@ class Command(BaseCommand):
         database_dir = backup_dir / "database"
         media_dir = backup_dir / "media"
 
-        # -------------------------------------------------
-        # 2. COMPROBAR QUE EXISTE LA BASE DE DATOS
-        # -------------------------------------------------
+        try:
 
-        database_path = Path(
-            settings.DATABASES["default"]["NAME"]
-        )
+            # -------------------------------------------------
+            # 2. COMPROBAR QUE EXISTE LA BASE DE DATOS
+            # -------------------------------------------------
 
-        if not database_path.exists():
-            raise CommandError(
-                "No se encuentra la base de datos de OneNova."
+            database_path = Path(
+                settings.DATABASES["default"]["NAME"]
             )
 
-        # -------------------------------------------------
-        # 3. CREAR LAS CARPETAS DE LA COPIA
-        # -------------------------------------------------
+            if not database_path.exists():
+                raise CommandError(
+                    "No se encuentra la base de datos de OneNova."
+                )
 
-        try:
+            # -------------------------------------------------
+            # 3. CREAR LAS CARPETAS DE LA COPIA
+            # -------------------------------------------------
 
             backup_dir.mkdir(parents=True, exist_ok=False)
 
@@ -74,8 +75,39 @@ class Command(BaseCommand):
                 destination_connection.close()
                 source_connection.close()
 
+            self.stdout.write(
+                "Base de datos copiada correctamente."
+            )
+
             # -------------------------------------------------
-            # 5. COPIAR LOS ARCHIVOS MULTIMEDIA
+            # 5. VERIFICAR LA INTEGRIDAD DE SQLITE
+            # -------------------------------------------------
+
+            verification_connection = sqlite3.connect(
+                str(database_backup)
+            )
+
+            try:
+                result = verification_connection.execute(
+                    "PRAGMA integrity_check"
+                ).fetchone()
+
+                if result[0] != "ok":
+                    raise CommandError(
+                        f"Error de integridad SQLite: {result[0]}"
+                    )
+
+            finally:
+                verification_connection.close()
+
+            self.stdout.write(
+                self.style.SUCCESS(
+                    "Integridad de la base de datos verificada."
+                )
+            )
+
+            # -------------------------------------------------
+            # 6. COPIAR LOS ARCHIVOS MULTIMEDIA
             # -------------------------------------------------
 
             media_source = Path(settings.MEDIA_ROOT)
@@ -89,12 +121,63 @@ class Command(BaseCommand):
                 )
 
             # -------------------------------------------------
-            # 6. MOSTRAR EL RESULTADO
+            # 7. VERIFICAR LOS ARCHIVOS MULTIMEDIA
             # -------------------------------------------------
+
+            archivos_originales = sorted(
+                archivo.relative_to(media_source)
+                for archivo in media_source.rglob("*")
+                if archivo.is_file()
+            ) if media_source.exists() else []
+
+            archivos_copiados = sorted(
+                archivo.relative_to(media_dir)
+                for archivo in media_dir.rglob("*")
+                if archivo.is_file()
+            )
+
+            if archivos_originales != archivos_copiados:
+                raise CommandError(
+                    "La estructura de archivos multimedia no coincide."
+                )
+
+            def calcular_hash(ruta):
+
+                sha256 = hashlib.sha256()
+
+                with open(ruta, "rb") as archivo:
+                    for bloque in iter(
+                        lambda: archivo.read(1024 * 1024),
+                        b""
+                    ):
+                        sha256.update(bloque)
+
+                return sha256.hexdigest()
+
+            for archivo_relativo in archivos_originales:
+
+                original = media_source / archivo_relativo
+                copia = media_dir / archivo_relativo
+
+                if calcular_hash(original) != calcular_hash(copia):
+                    raise CommandError(
+                        f"El archivo no coincide: {archivo_relativo}"
+                    )
 
             self.stdout.write(
                 self.style.SUCCESS(
-                    "Copia de seguridad completada correctamente."
+                    f"Archivos multimedia verificados: {len(archivos_copiados)}."
+                )
+            )
+
+            # -------------------------------------------------
+            # 8. MOSTRAR EL RESULTADO FINAL
+            # -------------------------------------------------
+
+            self.stdout.write("")
+            self.stdout.write(
+                self.style.SUCCESS(
+                    "Copia de seguridad completada y verificada correctamente."
                 )
             )
 
@@ -104,11 +187,17 @@ class Command(BaseCommand):
 
         except Exception as error:
 
-            # Si algo falla, eliminamos la copia incompleta.
+            # -------------------------------------------------
+            # 9. ELIMINAR LA COPIA SI SE PRODUCE ALGÚN ERROR
+            # -------------------------------------------------
+
             shutil.rmtree(
                 backup_dir,
                 ignore_errors=True
             )
+
+            if isinstance(error, CommandError):
+                raise
 
             raise CommandError(
                 f"No se pudo completar la copia: {error}"
