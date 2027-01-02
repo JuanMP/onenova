@@ -13,3 +13,7 @@ staticfiles/
 .DS_Store
 db_portatil_anterior.sqlite3
 media_portatil_anterior/
+db.sqlite3.rollback_b0c17a0726c2493eac37f5c1220b4973
+
+# Copias de seguridad y recuperación de SQLite
+*.sqlite3.rollback_*
